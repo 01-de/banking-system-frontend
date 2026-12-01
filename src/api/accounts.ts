@@ -1,5 +1,5 @@
 import { apiFetch } from "./client";
-import type { AccountResponse, CreateAccountRequest } from "../types/banking";
+import type { AccountResponse, AccountSummary, CreateAccountRequest } from "../types/banking";
 
 const BASE = "/api/v1/accounts";
 
@@ -27,4 +27,20 @@ export function blockAccount(accountNumber: string): Promise<string> {
 
 export function unblockAccount(accountNumber: string): Promise<string> {
   return apiFetch<string>(`${BASE}/${accountNumber}/unblock`, { method: "PUT" });
+}
+
+/** The browser's time zone, so "this month" and days match what the user sees on their clock. */
+export function browserTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+}
+
+/** Money in / out for a month ("2026-12"; omitted = this month). */
+export function getAccountSummary(accountNumber: string, month?: string): Promise<AccountSummary> {
+  return apiFetch<AccountSummary>(`${BASE}/${accountNumber}/summary`, {
+    params: { month, tz: browserTimeZone() },
+  });
 }

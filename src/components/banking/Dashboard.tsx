@@ -12,6 +12,7 @@ import { useAccount } from "@/hooks/useAccount";
 import { useTransactionHistory } from "@/hooks/useTransactionHistory";
 
 import { BalanceCard } from "./BalanceCard";
+import { MonthlyInsights } from "./MonthlyInsights";
 import { NotificationsPanel } from "./NotificationsPanel";
 import { QuickActions } from "./QuickActions";
 import { TransactionsList } from "./TransactionsList";
@@ -136,6 +137,8 @@ export function Dashboard({
             onTopUp={onTopUp}
             onMore={onSwitchAccount}
           />
+
+          <MonthlyInsights accountNumber={accountNumber} />
         </div>
 
         <Card className="lg:sticky lg:top-8">

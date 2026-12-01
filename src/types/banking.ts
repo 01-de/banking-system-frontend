@@ -103,3 +103,22 @@ export interface SpringDefaultError {
   remainingAttempts?: number;
   retryAfterSeconds?: number;
 }
+
+export type LedgerReason = "TRANSFER_OUT" | "TRANSFER_IN" | "REFUND" | "DEPOSIT" | "ADJUSTMENT";
+
+/** GET /accounts/{n}/summary: one month from the ledger, days in the caller's time zone. */
+export interface AccountSummary {
+  accountNumber: string;
+  currency: string;
+  /** "2026-12" */
+  month: string;
+  timeZone: string;
+  moneyIn: number;
+  moneyOut: number;
+  net: number;
+  openingBalance: number;
+  closingBalance: number;
+  previousMonth: { moneyIn: number; moneyOut: number };
+  days: { date: string; moneyIn: number; moneyOut: number; balance: number }[];
+  breakdown: { reason: LedgerReason; direction: "CREDIT" | "DEBIT"; total: number; count: number }[];
+}
