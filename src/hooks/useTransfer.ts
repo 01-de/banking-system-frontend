@@ -43,6 +43,7 @@ function resolveSettledStage(tx: TransactionResponse): SettledStage | null {
     case "FLAGGED":
       return "flagged";
     case "FAILED":
+    case "REFUNDED": // OTP failed or expired: the held funds went back to the sender
       return "failed";
     default:
       return null;

@@ -53,14 +53,16 @@ export function BalanceCard({
         <span className="text-4xl font-semibold tracking-tight tabular-nums">
           {revealed ? formatCurrency(account.balance) : "•••••••"}
         </span>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => setRevealed((v) => !v)}
-          className="mb-1.5 text-white/50 transition-colors hover:text-white"
+          className="mb-1 h-8 w-8 text-white/50 hover:bg-white/10 hover:text-white"
           aria-label={revealed ? "Hide balance" : "Show balance"}
         >
           {revealed ? <EyeOff size={18} /> : <Eye size={18} />}
-        </button>
+        </Button>
       </div>
 
       <p className="relative mt-1 text-sm text-white/40">

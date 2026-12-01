@@ -14,12 +14,14 @@ export function AuthGate() {
   const [prefillEmail, setPrefillEmail] = useState<string | undefined>(undefined);
 
   if (mode === "register") {
+    // A verified registration logs the user in, so the app leaves this screen by itself.
     return (
       <RegisterScreen
-        onSwitchToLogin={() => setMode("login")}
-        onRegistered={(email) => {
-          setPrefillEmail(email);
-          setBanner("Account created — please log in.");
+        onSwitchToLogin={(email) => {
+          if (email) {
+            setPrefillEmail(email);
+            setBanner("This email already has an account — please log in.");
+          }
           setMode("login");
         }}
       />

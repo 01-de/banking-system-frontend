@@ -6,9 +6,10 @@ import { PaymentFlow } from "@/components/banking/PaymentFlow";
 import { TransferFlow } from "@/components/banking/TransferFlow";
 import { AuthBootScreen } from "@/components/auth/AuthBootScreen";
 import { AuthGate } from "@/components/auth/AuthGate";
+import { ProfileScreen } from "@/components/profile/ProfileScreen";
 import { useAuth } from "@/contexts/AuthContext";
 
-type Screen = "dashboard" | "transfer" | "payment";
+type Screen = "dashboard" | "transfer" | "payment" | "profile";
 
 function App() {
   const { status } = useAuth();
@@ -31,8 +32,12 @@ function App() {
     return <AuthGate />;
   }
 
+  if (screen === "profile") {
+    return <ProfileScreen onBack={() => setScreen("dashboard")} />;
+  }
+
   if (!accountNumber) {
-    return <AccountPicker onSelect={setAccountNumber} />;
+    return <AccountPicker onSelect={setAccountNumber} onOpenProfile={() => setScreen("profile")} />;
   }
 
   if (screen === "transfer") {
@@ -62,6 +67,7 @@ function App() {
       onTransfer={() => setScreen("transfer")}
       onTopUp={() => setScreen("payment")}
       onSwitchAccount={() => setAccountNumber(null)}
+      onOpenProfile={() => setScreen("profile")}
     />
   );
 }

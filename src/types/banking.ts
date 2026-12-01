@@ -8,21 +8,25 @@ export type TransactionStatus =
   | "PENDING_VERIFICATION"
   | "COMPLETED"
   | "FLAGGED"
-  | "FAILED";
+  | "FAILED"
+  | "REFUNDED";
 
 export type PaymentStatus =
   | "CREATED"
   | "PENDING"
   | "COMPLETED"
   | "FAILED"
-  | "REFUNDED";
+  | "REFUNDED"
+  | "NEEDS_REVIEW";
 
+/**
+ * The holder name, email and phone come from the signed-in user's profile; new accounts start at 0.00 (use Top up).
+ * accountHolderName is only for users whose profile has no name yet: the API saves it to the profile.
+ */
 export interface CreateAccountRequest {
-  accountHolderName: string;
-  email: string;
-  phone: string;
+  accountHolderName?: string;
   accountType: AccountType;
-  initialDeposit: number;
+  currency?: string;
 }
 
 export interface AccountResponse {
@@ -93,4 +97,9 @@ export interface SpringDefaultError {
   error: string;
   message: string;
   path: string;
+  /** Stable machine-readable error code from the API, e.g. "INVALID_CODE". */
+  code?: string;
+  requestId?: string;
+  remainingAttempts?: number;
+  retryAfterSeconds?: number;
 }

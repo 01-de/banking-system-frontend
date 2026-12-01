@@ -1,6 +1,7 @@
 import { ArrowDownToLine, ArrowUpRight, Repeat } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import type { Role } from "@/types/auth";
 
 interface QuickAction {
@@ -37,17 +38,18 @@ export function QuickActions({ role, onTransfer, onTopUp, onMore }: QuickActions
   return (
     <div className={`grid gap-2 ${colsClass}`}>
       {actions.map(({ label, icon: Icon, onClick }) => (
-        <button
+        <Button
           key={label}
           type="button"
+          variant="outline"
           onClick={onClick}
-          className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card py-4 text-xs font-medium text-foreground transition-colors hover:bg-muted lg:py-5"
+          className="h-auto flex-col gap-2 rounded-2xl py-4 text-xs font-medium lg:py-5"
         >
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-muted">
             <Icon size={18} />
           </span>
           {label}
-        </button>
+        </Button>
       ))}
     </div>
   );

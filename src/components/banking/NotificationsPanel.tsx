@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { TransactionsList } from "./TransactionsList";
 import type { TransactionResponse } from "@/types/banking";
 
@@ -23,30 +24,22 @@ export function NotificationsPanel({
   const received = transactions.filter((tx) => tx.receiverAccountNumber === accountNumber);
 
   return (
-    <>
-      <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="absolute right-0 top-12 z-50 max-h-96 w-80 overflow-y-auto rounded-card border border-border bg-card shadow-xl">
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <p className="text-sm font-medium">Money received</p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
-            aria-label="Close"
-          >
-            <X size={16} />
-          </button>
-        </div>
-        <div className="px-4">
-          <TransactionsList
-            accountNumber={accountNumber}
-            transactions={received}
-            isLoading={isLoading}
-            isForbidden={isForbidden}
-            error={error}
-          />
-        </div>
+    <div className="max-h-96 overflow-y-auto">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <p className="text-sm font-medium">Money received</p>
+        <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full" onClick={onClose} aria-label="Close">
+          <X size={16} />
+        </Button>
       </div>
-    </>
+      <div className="px-4">
+        <TransactionsList
+          accountNumber={accountNumber}
+          transactions={received}
+          isLoading={isLoading}
+          isForbidden={isForbidden}
+          error={error}
+        />
+      </div>
+    </div>
   );
 }

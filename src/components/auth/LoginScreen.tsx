@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
@@ -69,13 +70,9 @@ export function LoginScreen({
         </div>
 
         {banner && (
-          <p
-            className={`rounded-2xl border border-border bg-card px-4 py-3 text-sm ${
-              bannerTone === "warning" ? "text-warning" : "text-success"
-            }`}
-          >
-            {banner}
-          </p>
+          <Alert variant={bannerTone === "warning" ? "warning" : "success"}>
+            <AlertDescription>{banner}</AlertDescription>
+          </Alert>
         )}
 
         <form className="flex flex-col gap-3" onSubmit={handleSubmit} noValidate>
@@ -107,20 +104,25 @@ export function LoginScreen({
             {passwordError && <p className="mt-1 text-xs text-danger">{passwordError}</p>}
           </div>
 
-          {error && <p className="text-sm text-danger">{error}</p>}
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
 
           <Button type="submit" size="lg" disabled={isSubmitting}>
             {isSubmitting ? "Logging in…" : "Log in"}
           </Button>
         </form>
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={onSwitchToRegister}
-          className="text-sm text-muted-foreground hover:text-foreground"
+          className="self-start px-0 text-sm text-muted-foreground hover:bg-transparent hover:text-foreground"
         >
           Don't have an account? <span className="text-accent">Register</span>
-        </button>
+        </Button>
       </div>
     </div>
   );

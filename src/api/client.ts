@@ -80,8 +80,12 @@ async function performRefresh(): Promise<boolean> {
 }
 
 interface RequestOptions {
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
+  /** Sent as-is with its own Content-Type (e.g. an image), instead of JSON. */
+  rawBody?: Blob;
+  /** "blob" returns the response body as a Blob (e.g. an image). */
+  responseType?: "json" | "blob";
   params?: Record<string, string | number | boolean | undefined>;
   retriesOn429?: number;
   signal?: AbortSignal;
@@ -97,9 +101,10 @@ function buildUrl(path: string, params?: RequestOptions["params"]): string {
   return url.toString();
 }
 
-function buildHeaders(body: unknown): HeadersInit | undefined {
+function buildHeaders(body: unknown, rawBody?: Blob): HeadersInit | undefined {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (rawBody) headers["Content-Type"] = rawBody.type || "application/octet-stream";
+  else if (body !== undefined) headers["Content-Type"] = "application/json";
   if (currentAccessToken) headers["Authorization"] = `Bearer ${currentAccessToken}`;
   return Object.keys(headers).length > 0 ? headers : undefined;
 }
@@ -122,9 +127,11 @@ export async function apiFetch<T>(
   path: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const { method = "GET", body, params, retriesOn429 = 2, signal } = options;
+  const { method = "GET", body, rawBody, responseType = "json", params, retriesOn429 = 2, signal } = options;
   const url = buildUrl(path, params);
-  const isAuthEndpoint = path.startsWith(AUTH_PATH_PREFIX);
+  // Login/refresh/register answer 401 for wrong credentials: never refresh for those. The caller's own profile
+  // (/auth/me...) is a normal authenticated endpoint, so an expired access token is refreshed there too.
+  const isAuthEndpoint = path.startsWith(AUTH_PATH_PREFIX) && !path.startsWith(`${AUTH_PATH_PREFIX}me`);
 
   let attempt = 0;
   let hasRetriedAuth = false;
@@ -132,12 +139,13 @@ export async function apiFetch<T>(
   while (true) {
     const res = await fetch(url, {
       method,
-      headers: buildHeaders(body),
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers: buildHeaders(body, rawBody),
+      body: rawBody ?? (body !== undefined ? JSON.stringify(body) : undefined),
       signal,
     });
 
     if (res.ok) {
+      if (responseType === "blob") return (await res.blob()) as unknown as T;
       return parseBody<T>(res);
     }
 

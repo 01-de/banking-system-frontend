@@ -61,6 +61,17 @@ export function usePayment() {
           setState((prev) => ({ ...prev, stage: "completed", finalPayment: payment }));
           return;
         }
+        if (payment.status === "NEEDS_REVIEW") {
+          // Stripe charged, but something didn't match: not credited until the bank reviews it
+          setState((prev) => ({
+            ...prev,
+            stage: "failed",
+            finalPayment: payment,
+            errorMessage:
+              "Your payment is being reviewed by the bank. Your balance will update once it's approved.",
+          }));
+          return;
+        }
         if (payment.status === "FAILED") {
           setState((prev) => ({
             ...prev,

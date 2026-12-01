@@ -8,8 +8,10 @@ import {
 } from "@stripe/react-stripe-js";
 import { useState } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { usePayment } from "@/hooks/usePayment";
 import { formatCurrency } from "@/lib/format";
 import { isStripeConfigured, stripePromise } from "@/lib/stripe";
@@ -64,9 +66,15 @@ function CheckoutForm({ accountNumber, amount, description, payment }: CheckoutF
     <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4" noValidate>
       <PaymentElement />
 
-      {submitError && <p className="text-sm text-danger">{submitError}</p>}
+      {submitError && (
+        <Alert variant="destructive">
+          <AlertDescription>{submitError}</AlertDescription>
+        </Alert>
+      )}
       {isRetryableError && payment.errorMessage && (
-        <p className="text-sm text-danger">{payment.errorMessage}</p>
+        <Alert variant="destructive">
+          <AlertDescription>{payment.errorMessage}</AlertDescription>
+        </Alert>
       )}
 
       <div className="flex-1" />
@@ -114,14 +122,16 @@ export function PaymentFlow({ accountNumber, onClose, onCompleted }: PaymentFlow
     <div className="mx-auto flex min-h-svh w-full max-w-md flex-col px-4 pb-10 pt-6 md:min-h-0 md:max-w-lg md:my-10 md:rounded-card md:border md:border-border md:bg-card md:px-8 md:pb-8 md:shadow-xl">
       {showHeader && (
         <header className="mb-6 flex items-center gap-3">
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="icon"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground"
+            className="rounded-full"
             aria-label="Back"
           >
             <ArrowLeft size={18} />
-          </button>
+          </Button>
           <h1 className="text-lg font-semibold">Add money</h1>
         </header>
       )}
@@ -129,9 +139,7 @@ export function PaymentFlow({ accountNumber, onClose, onCompleted }: PaymentFlow
       {showAmountForm && (
         <form onSubmit={handleAmountSubmit} className="flex flex-1 flex-col gap-4" noValidate>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              Amount
-            </label>
+            <Label className="mb-1.5 block">Amount</Label>
             <div
               className={cn(
                 "flex items-center rounded-2xl border border-border bg-card px-4",
@@ -155,9 +163,7 @@ export function PaymentFlow({ accountNumber, onClose, onCompleted }: PaymentFlow
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              Description (optional)
-            </label>
+            <Label className="mb-1.5 block">Description (optional)</Label>
             <Input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -175,10 +181,12 @@ export function PaymentFlow({ accountNumber, onClose, onCompleted }: PaymentFlow
 
       {confirmedAmount !== null && !isTerminal && !isStripeConfigured && (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-          <p className="text-sm text-danger">Payments aren't configured yet.</p>
-          <p className="text-sm text-muted-foreground">
-            Missing VITE_STRIPE_PUBLISHABLE_KEY — see .env.example.
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription>Payments aren't configured yet.</AlertDescription>
+            <AlertDescription className="text-muted-foreground">
+              Missing VITE_STRIPE_PUBLISHABLE_KEY — see .env.example.
+            </AlertDescription>
+          </Alert>
         </div>
       )}
 
@@ -248,7 +256,9 @@ export function PaymentFlow({ accountNumber, onClose, onCompleted }: PaymentFlow
       {stage === "failed" && (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <XCircle size={56} className="text-danger" />
-          <h2 className="text-xl font-semibold">Payment failed</h2>
+          <h2 className="text-xl font-semibold">
+            {finalPayment?.status === "NEEDS_REVIEW" ? "Payment under review" : "Payment failed"}
+          </h2>
           {errorMessage && <p className="text-sm text-muted-foreground">{errorMessage}</p>}
           <Button
             size="lg"

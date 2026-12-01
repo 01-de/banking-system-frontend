@@ -1,8 +1,11 @@
 import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useTransfer } from "@/hooks/useTransfer";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -22,8 +25,7 @@ export function TransferFlow({ senderAccountNumber, onClose, onCompleted }: Tran
   const [receiverAccountNumber, setReceiverAccountNumber] = useState("");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
-  const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(""));
-  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [otp, setOtp] = useState("");
   const [receiverError, setReceiverError] = useState<string | null>(null);
   const [amountError, setAmountError] = useState<string | null>(null);
 
@@ -58,23 +60,10 @@ export function TransferFlow({ senderAccountNumber, onClose, onCompleted }: Tran
     });
   }
 
-  function handleOtpChange(index: number, value: string) {
-    const digit = value.replace(/\D/g, "").slice(-1);
-    const next = [...otp];
-    next[index] = digit;
-    setOtp(next);
-
-    if (digit && index < OTP_LENGTH - 1) {
-      otpRefs.current[index + 1]?.focus();
-    }
-    if (next.every((d) => d.length === 1)) {
-      void submitOtp(next.join(""));
-    }
-  }
-
-  function handleOtpKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      otpRefs.current[index - 1]?.focus();
+  function handleOtpChange(value: string) {
+    setOtp(value);
+    if (value.length === OTP_LENGTH) {
+      void submitOtp(value);
     }
   }
 
@@ -85,14 +74,16 @@ export function TransferFlow({ senderAccountNumber, onClose, onCompleted }: Tran
     <div className="mx-auto flex min-h-svh w-full max-w-md flex-col px-4 pb-10 pt-6 md:min-h-0 md:max-w-lg md:my-10 md:rounded-card md:border md:border-border md:bg-card md:px-8 md:pb-8 md:shadow-xl">
       {showHeader && (
         <header className="mb-6 flex items-center gap-3">
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="icon"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground"
+            className="rounded-full"
             aria-label="Back"
           >
             <ArrowLeft size={18} />
-          </button>
+          </Button>
           <h1 className="text-lg font-semibold">
             {stage === "awaiting_otp" || stage === "verifying_otp" ? "Verify transfer" : "Send money"}
           </h1>
@@ -106,9 +97,7 @@ export function TransferFlow({ senderAccountNumber, onClose, onCompleted }: Tran
         stage === "error") && (
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4" noValidate>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              Recipient account number
-            </label>
+            <Label className="mb-1.5 block">Recipient account number</Label>
             <Input
               value={receiverAccountNumber}
               onChange={(e) => setReceiverAccountNumber(e.target.value)}
@@ -121,7 +110,7 @@ export function TransferFlow({ senderAccountNumber, onClose, onCompleted }: Tran
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Amount</label>
+            <Label className="mb-1.5 block">Amount</Label>
             <div
               className={cn(
                 "flex items-center rounded-2xl border border-border bg-card px-4",
@@ -145,9 +134,7 @@ export function TransferFlow({ senderAccountNumber, onClose, onCompleted }: Tran
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              What's it for? (optional)
-            </label>
+            <Label className="mb-1.5 block">What's it for? (optional)</Label>
             <Input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -157,7 +144,9 @@ export function TransferFlow({ senderAccountNumber, onClose, onCompleted }: Tran
           </div>
 
           {(stage === "rate_limited" || stage === "error") && errorMessage && (
-            <p className="text-sm text-danger">{errorMessage}</p>
+            <Alert variant="destructive">
+              <AlertDescription>{errorMessage}</AlertDescription>
+            </Alert>
           )}
 
           <div className="flex-1" />
@@ -179,25 +168,24 @@ export function TransferFlow({ senderAccountNumber, onClose, onCompleted }: Tran
             continue.
           </p>
 
-          <div className="flex gap-2">
-            {otp.map((digit, i) => (
-              <input
-                key={i}
-                ref={(el) => {
-                  otpRefs.current[i] = el;
-                }}
-                value={digit}
-                onChange={(e) => handleOtpChange(i, e.target.value)}
-                onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                inputMode="numeric"
-                maxLength={1}
-                disabled={stage === "verifying_otp"}
-                className="h-14 w-11 rounded-2xl border border-border bg-card text-center text-xl font-semibold outline-none focus:border-accent disabled:opacity-50"
-              />
-            ))}
-          </div>
+          <InputOTP
+            maxLength={OTP_LENGTH}
+            value={otp}
+            onChange={handleOtpChange}
+            disabled={stage === "verifying_otp"}
+          >
+            <InputOTPGroup>
+              {Array.from({ length: OTP_LENGTH }).map((_, i) => (
+                <InputOTPSlot key={i} index={i} />
+              ))}
+            </InputOTPGroup>
+          </InputOTP>
 
-          {errorMessage && <p className="text-sm text-danger">{errorMessage}</p>}
+          {errorMessage && (
+            <Alert variant="destructive">
+              <AlertDescription>{errorMessage}</AlertDescription>
+            </Alert>
+          )}
           {stage === "verifying_otp" && (
             <p className="text-sm text-muted-foreground">Verifying…</p>
           )}

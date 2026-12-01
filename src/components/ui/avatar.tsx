@@ -11,9 +11,21 @@ function initialsFromName(name: string): string {
 
 interface AvatarProps extends React.ComponentProps<"div"> {
   name: string;
+  /** Photo URL; initials are shown without one. */
+  src?: string | null;
 }
 
-function Avatar({ name, className, ...props }: AvatarProps) {
+function Avatar({ name, src, className, ...props }: AvatarProps) {
+  if (src) {
+    return (
+      <div
+        className={cn("h-10 w-10 shrink-0 overflow-hidden rounded-full bg-muted", className)}
+        {...props}
+      >
+        <img src={src} alt={name} className="h-full w-full object-cover" />
+      </div>
+    );
+  }
   return (
     <div
       className={cn(

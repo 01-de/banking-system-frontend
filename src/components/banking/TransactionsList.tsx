@@ -32,6 +32,7 @@ const statusBadge: Partial<Record<TransactionStatus, { label: string; variant: "
   PENDING_VERIFICATION: { label: "Verify", variant: "warning" },
   FLAGGED: { label: "Flagged", variant: "danger" },
   FAILED: { label: "Failed", variant: "danger" },
+  REFUNDED: { label: "Refunded", variant: "warning" },
 };
 
 function TransactionRow({
